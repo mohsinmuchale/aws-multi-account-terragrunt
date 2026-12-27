@@ -48,7 +48,7 @@ This repository implements a **multi-account AWS infrastructure** managed entire
 
 
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│                                                      Turtlemint's AWS Organization                                                     │
+│                                                      ORG's AWS Organization                                                            │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                                                                        │
 │   ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐   │
@@ -66,7 +66,7 @@ This repository implements a **multi-account AWS infrastructure** managed entire
 │   ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤   │
 │   │                                                                                                                                │   │
 │   │ ┌───────────────────────────────────────────────────────┐    ┌───────────────────────────────────────────────────────────────┐ │   │
-│   │ │                     Turtlemint OU                     │    │                            SaaS OU                            │ │   │
+│   │ │                     ORG OU                            │    │                            SaaS OU                            │ │   │
 │   │ ├───────────────────────────────────────────────────────┤    ├───────────────────────────────────────────────────────────────┤ │   │
 │   │ │                                                       │    │                                                               │ │   │
 │   │ │  ┌─────────────────────┐   ┌─────────────────────┐    │    │  ┌──────────────────────────┐   ┌──────────────────────────┐  │ │   │
@@ -209,13 +209,6 @@ terraform-multi-account-aws/                # Root directory
 │   │   │   │   ├── database/
 │   │   │   │   │   └── rds/
 │   │   │   │   ├── kms/                                                 # Central dir for all kms keys
-│   │   │   │   │   ├── tfs-devops-cicd-delivery/                        # Account wise kms keys
-│   │   │   │   │   │   ├── policies/
-│   │   │   │   │   │   │   ├── tfs-devops-cicd-delivery-ec2.json       # Define key policy json for each key
-│   │   │   │   │   │   │   ├── tfs-devops-cicd-delivery-eks.json
-│   │   │   │   │   │   │   ├── tfs-devops-cicd-delivery-rds.json
-│   │   │   │   │   │   │   └── tfs-devops-cicd-delivery-s3.json
-│   │   │   │   │   │   └── terragrunt.hcl                              # Call defined key here
 │   │   │   │   │   ├── tfs-sandbox-sre/                                
 │   │   │   │   │   │   ├── policies/
 │   │   │   │   │   │   │   ├── tfs-sandbox-sre-ec2.json
@@ -223,13 +216,6 @@ terraform-multi-account-aws/                # Root directory
 │   │   │   │   │   │   │   ├── tfs-sandbox-sre-rds.json
 │   │   │   │   │   │   │   └── tfs-sandbox-sre-s3.json
 │   │   │   │   │   │   └── terragrunt.hcl
-│   │   │   │   │   └── tfs-workload-saas-india-prod-orbit/  
-│   │   │   │   │       ├── policies/
-│   │   │   │   │       │   ├── tfs-workload-saas-india-prod-orbit-ec2.json
-│   │   │   │   │       │   ├── tfs-workload-saas-india-prod-orbit-eks.json
-│   │   │   │   │       │   ├── tfs-workload-saas-india-prod-orbit-rds.json
-│   │   │   │   │       │   └── tfs-workload-saas-india-prod-orbit-s3.json
-│   │   │   │   │       └── terragrunt.hcl
 │   │   │   │   ├── networking/
 │   │   │   │   │   └── vpc/
 │   │   │   │   ├── region.hcl
@@ -399,7 +385,7 @@ terraform-multi-account-aws/                # Root directory
 │   │   │   │           │       └── s3/
 │   │   │   │           └── ap-south-2/
 │   │   │   └── saasuae/
-│   │   └── turtlemint/
+│   │   └── org/
 │   │       ├── nonprod/
 │   │       └── prod/
 │   └── tfs-mgmt-acc/                            # AWS Account Name
@@ -456,54 +442,6 @@ terraform-multi-account-aws/                # Root directory
 │           └── variables.tf
 └── root.hcl                                        # Master hcl file - defined bucket for dynamic state mgmt
 
-
-```
-
----
-
-
-
-
-
-### 1. Account Separation (AWS Organizations)
-```
-| Organizational Unit (OU) | Account | AWS Account ID | Purpose |
-| :--- | :--- | :--- | :--- |
-|
-| **Root (Management)** | `tfs-mgmt-acc` | `835590170314` | AWS Organizations root, Control Tower, SCPs, consolidated billing |
-|
-| **Security**       | `tfs-security-log-archive`   | `874777258749` | Central log aggregation (CloudTrail, Config, VPC Flow Logs) in S3 |
-| **Security**       | `tfs-security-audit`         | `278835132054` | Cross-account auditing, GuardDuty, Security Hub, IAM Access Analyzer |
-| **Security**       | `tfs-security-backup-admin`  | `489592802981` | Central management of backup policies and multi-account schedules |
-| **Security**       | `tfs-security-backup-store`  | `930056746881` | Isolated cross-account backup vault storage |
-|
-| **Infrastructure** | `tfs-infra-cloudops`         | `159556887520` | Core network routing, transit gateways, and shared monitoring |
-| **Infrastructure** | `tfs-infra-cam`              | `809904170163` | Central Access Management, Identity Center delegated administration |
-| **Infrastructure** | `tfs-infra-kms`              | `104091534245` | Centralized Key Management Service (KMS) |
-|
-| **DevOps**         | `tfs-devops-cicd-delivery`   | `327936092573` | Application build/deploy runners |
-| **DevOps**         | `tfs-devops-iac-control`     | `030069488566` | IaC automation runners and Terraform state deployment storage |
-|
-| **Sandbox**        | `tfs-sandbox-sre`            | `840986438183` | Isolated scratchpad for research, and disposable workspaces|
-|
-| **Forensic**       | `tfs-forensic-<>`            | `000000000022` | Isolated environments for incident response and security analysis |
-|
-| **Suspend**        | `tfs-suspend-<>`             | `000000000023` | Quarantine holding area for decommissioned or compromised accounts |
-|
-| **Workload/Turtlemint/Prod**     | `tfs-workload-prod-turtlemint`  | `000000000011` | Core production application workloads |
-| **Workload/Turtlemint/Prod**     | `tfs-workload-prod-hub`         | `000000000012` | Central API gateway routing |
-| **Workload/Turtlemint/Prod**     | `tfs-workload-prod-data`        | `000000000013` | Production data layer |
-| **Workload/Turtlemint/Prod**     | `tfs-workload-prod-sap`         | `000000000014` | Dedicated hosting for corporate SAP systems |
-| **Workload/Turtlemint/NonProd**  | `tfs-workload-nonprod-feature`  | `000000000015` | Developer staging, QA environments, and feature-branch testing |
-| **Workload/Turtlemint/NonProd**  | `tfs-workload-nonprod-data`     | `000000000016` | Database layer for testing environment |
-|
-| **Workload/SaaS/SaaSIndia/SaaSIndiaProd**     | `tfs-workload-saas-india-prod-orbit`       | `140807855459` | Production for domestic enterprise clients |
-| **Workload/SaaS/SaaSIndia/SaaSIndia/NonProd** | `tfs-workload-saas-india-nonprod-<client>` | `000000000018` | UAT isolation for domestic enterprise clients |
-| **Workload/SaaS/UAE Prod**                    | `tfs-workload-saas-uae-prod-<client>`      | `000000000019` | Production for Middle East clients |
-| **Workload/SaaS/UAE NonProd**                 | `tfs-workload-saas-uae-nonprod-<client>`   | `000000000020` | Staging and UAT isolation for Middle East clients 
-
-
-```
 
 
 ### 2. Manual Steps
