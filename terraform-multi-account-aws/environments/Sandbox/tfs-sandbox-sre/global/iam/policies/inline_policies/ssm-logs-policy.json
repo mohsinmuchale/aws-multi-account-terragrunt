@@ -1,0 +1,30 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": [
+                "s3:PutObject",
+                "s3:PutObjectAcl",
+                "s3:GetBucketAcl",
+                "s3:GetEncryptionConfiguration"
+            ],
+            "Resource": [
+                "arn:aws:s3:::tfs-centralized-ssm-session-logs",
+                "arn:aws:s3:::tfs-centralized-ssm-session-logs/*",
+                "arn:aws:s3:::tfs-centralized-ssm-patch-logs",
+                "arn:aws:s3:::tfs-centralized-ssm-patch-logs/*"
+            ],
+            "Effect": "Allow",
+            "Sid": "AllowSessionLogPushToCentralBucket"
+        },
+        {
+            "Action": [
+                "kms:GenerateDataKey",
+                "kms:Decrypt"
+            ],
+            "Resource": "arn:aws:kms:ap-south-1:104091534245:key/mrk-d83675fab5154b18951186a593d5c342",
+            "Effect": "Allow",
+            "Sid": "AllowCentralKMSForSessionLogs"
+        }
+    ]
+}

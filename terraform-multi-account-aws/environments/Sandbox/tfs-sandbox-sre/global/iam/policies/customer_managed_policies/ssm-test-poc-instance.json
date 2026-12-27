@@ -1,0 +1,30 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "VisualEditor0",
+            "Effect": "Allow",
+            "Action": [
+                "ssm:GetConnectionStatus",
+                "ssm:ResumeSession",
+                "ssm:TerminateSession",
+                "ssm:StartSession"
+            ],
+            "Resource": [
+                "arn:aws:ec2:ap-south-1:840986438183:instance/i-0098fd93d108f6bd4",
+                "arn:aws:ssm:ap-south-1:840986438183:document/SSM-SessionManagerRunShell"
+            ]
+        },
+        {
+            "Sid": "VisualEditor1",
+            "Effect": "Allow",
+            "Action": [
+                "ssm:DescribeInstanceInformation",
+                "ssm:DescribeSessions",
+                "ssm:DescribeInstanceProperties",
+                "ec2:DescribeInstances"
+            ],
+            "Resource": "*"
+        }
+    ]
+}
